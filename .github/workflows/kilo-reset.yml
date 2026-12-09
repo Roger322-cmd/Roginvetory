@@ -8,10 +8,10 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: run
         run: |
           python3 -V
-          python3 kilo/reset_flow.py
+          bash kilo/run.sh
