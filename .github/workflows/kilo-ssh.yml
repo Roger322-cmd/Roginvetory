@@ -1,0 +1,24 @@
+name: kilo-ssh
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [".github/workflows/kilo-ssh.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: ssh test
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o StrictHostKeyChecking=no -T git@github.com || true
+          git clone --depth 1 git@github.com:Roger322-cmd/Roginvetory.git /tmp/r 2>&1 | tail -3
+          ls /tmp/r | head -3
+        env:
+          KEY: ${{ secrets.KILO_SSH_KEY }}
